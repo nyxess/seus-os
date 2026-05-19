@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeus OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8e6e0;
+    --muted: #666560;
+    --dim: #3a3835;
+    --zeus: #7F77DD;
+    --zeus-dim: rgba(127,119,221,0.12);
+    --web: #EF9F27;
+    --web-dim: rgba(239,159,39,0.12);
+    --elios: #1D9E75;
+    --elios-dim: rgba(29,158,117,0.12);
+    --psycho: #D85A30;
+    --psycho-dim: rgba(216,90,48,0.12);
+    --socials: #888780;
+    --socials-dim: rgba(136,135,128,0.1);
+    --green: #3B6D11;
+    --green-bg: rgba(59,109,17,0.15);
+    --amber: #BA7517;
+    --amber-bg: rgba(186,117,23,0.15);
+    --red: #A32D2D;
+    --red-bg: rgba(163,45,45,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .mono { font-family: 'DM Mono', monospace; }
+
+  /* Layout */
+  .shell { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--surface);
+    border-right: 0.5px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .logo { padding: 0 20px 24px; border-bottom: 0.5px solid var(--border); margin-bottom: 20px; }
+  .logo-mark { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .nav-section { padding: 0 12px; margin-bottom: 8px; }
+  .nav-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; padding: 0 8px; margin-bottom: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; border-radius: 6px;
+    cursor: pointer; transition: background 0.15s;
+    font-size: 13px; color: var(--muted);
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--surface2); color: var(--text); }
+  .nav-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .nav-item .badge {
+    margin-left: auto; font-size: 10px; font-family: 'DM Mono', monospace;
+    background: var(--surface2); border: 0.5px solid var(--border2);
+    border-radius: 4px; padding: 1px 5px; color: var(--muted);
+  }
+  .nav-item.active .badge { background: rgba(255,255,255,0.06); }
+  .sidebar-bottom { margin-top: auto; padding: 16px 12px 0; border-top: 0.5px solid var(--border); }
+  .stack-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 11px; color: var(--muted); border-radius: 4px; }
+  .stack-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .stack-dot.warn { background: var(--amber); }
+  .stack-dot.build { background: var(--zeus); }
+
+  /* Main */
+  .main { padding: 32px 32px 64px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Page header */
+  .page-header { margin-bottom: 28px; }
+  .page-title { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* Stat row */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 500; font-family: 'DM Mono', monospace; letter-spacing: -0.03em; }
+  .stat-value.purple { color: var(--zeus); }
+  .stat-value.amber { color: var(--web); }
+  .stat-value.green { color: var(--elios); }
+  .stat-value.coral { color: var(--psycho); }
+
+  /* Section */
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 0.5px; background: var(--border); }
+
+  /* Project grid */
+  .proj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .proj-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .proj-card:hover { border-color: var(--border2); background: var(--surface2); }
+  .proj-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .proj-name { font-size: 15px; font-weight: 500; }
+  .proj-status { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px; }
+  .status-active { background: var(--green-bg); color: #5DCF87; }
+  .status-build { background: var(--zeus-dim); color: var(--zeus); }
+  .status-solve { background: var(--red-bg); color: #E06060; }
+  .status-park { background: rgba(255,255,255,0.04); color: var(--muted); }
+  .proj-tasks { display: flex; flex-direction: column; gap: 6px; }
+  .task-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .task-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .task-dot.auto { background: var(--elios); }
+  .task-dot.manual { background: var(--web); }
+  .task-dot.build { background: var(--zeus); }
+  .task-dot.unsolved { background: var(--psycho); }
+  .task-text { color: var(--muted); flex: 1; }
+  .task-tag { font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .proj-footer { margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--border); display: flex; align-items: center; gap: 6px; }
+  .proj-footer-text { font-size: 11px; color: var(--muted); }
+  .proj-footer-action { font-size: 11px; color: var(--zeus); cursor: pointer; margin-left: auto; }
+  .proj-footer-action:hover { text-decoration: underline; }
+
+  /* Full project view */
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted); cursor: pointer;
+    border: none; background: none; padding: 0; margin-bottom: 20px;
+    transition: color 0.15s;
+  }
+  .back-btn:hover { color: var(--text); }
+
+  /* Task cards in project view */
+  .task-list { display: flex; flex-direction: column; gap: 6px; }
+  .task-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; align-items: flex-start; gap: 10px;
+    transition: opacity 0.2s;
+  }
+  .task-card.completed { opacity: 0.4; }
+  .task-card.completed .task-card-name { text-decoration: line-through; }
+  .task-check {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 1px solid var(--border2); background: none;
+    cursor: pointer; flex-shrink: 0; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .task-check:hover { border-color: var(--muted); }
+  .task-check.checked { background: var(--elios); border-color: var(--elios); }
+  .task-check.checked::after { content: '✓'; font-size: 10px; color: #fff; font-weight: 700; }
+  .task-card-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .task-card-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .task-card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .task-card-tag {
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    padding: 2px 7px; border-radius: 4px; white-space: nowrap; flex-shrink: 0;
+    border: 0.5px solid var(--border2); color: var(--muted);
+  }
+  .task-delete-btn {
+    margin-left: auto; background: none; border: none; cursor: pointer;
+    color: var(--dim); font-size: 16px; padding: 0 2px; flex-shrink: 0;
+    transition: color 0.15s; line-height: 1;
+  }
+  .task-delete-btn:hover { color: var(--psycho); }
+
+  /* Add task button */
+  .add-task-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-radius: 8px;
+    border: 0.5px dashed var(--border2); background: none;
+    color: var(--muted); font-size: 12px; cursor: pointer;
+    width: 100%; text-align: left; margin-top: 8px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .add-task-btn:hover { border-color: var(--zeus); color: var(--zeus); background: var(--zeus-dim); }
+
+  /* All Tasks page */
+  .filter-bar {
+    display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
+  }
+  .filter-select, .filter-search {
+    background: var(--surface); border: 0.5px solid var(--border2);
+    color: var(--text); font-size: 12px; font-family: 'DM Sans', sans-serif;
+    padding: 7px 10px; border-radius: 7px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .filter-select:focus, .filter-search:focus { border-color: var(--zeus); }
+  .filter-search { flex: 1; min-width: 160px; }
+  .filter-search::placeholder { color: var(--muted); }
+  .tasks-add-btn {
+    margin-left: auto; display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 7px;
+    background: var(--zeus-dim); border: 0.5px solid var(--zeus);
+    color: var(--zeus); font-size: 12px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .tasks-add-btn:hover { background: rgba(127,119,221,0.22); }
+
+  .all-tasks-group { margin-bottom: 24px; }
+  .all-tasks-group-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 8px;
+    padding-bottom: 8px; border-bottom: 0.5px solid var(--border);
+  }
+  .group-count {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    background: var(--surface2); border: 0.5px solid var(--border2);
+    border-radius: 4px; padding: 1px 6px; color: var(--muted); margin-left: auto;
+  }
+
+  .all-task-row {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: 8px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 5px; transition: opacity 0.2s;
+  }
+  .all-task-row.completed { opacity: 0.4; }
+  .all-task-row.completed .atr-name { text-decoration: line-through; }
+  .atr-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .atr-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .proj-badge {
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    padding: 2px 7px; border-radius: 4px;
+    border: 0.5px solid var(--border2); color: var(--muted); white-space: nowrap;
+  }
+  .empty-state {
+    text-align: center; padding: 48px 24px;
+    color: var(--muted); font-size: 13px;
+    border: 0.5px dashed var(--border2); border-radius: 10px;
+  }
+  .empty-state-title { font-size: 15px; color: var(--text); font-weight: 500; margin-bottom: 6px; }
+
+  /* Flow view */
+  .flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .flow-col { border-right: 0.5px solid var(--border); padding: 0 16px 0 0; margin-right: 16px; }
+  .flow-col:last-child { border-right: none; padding-right: 0; margin-right: 0; }
+  .flow-col-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 0.5px solid var(--border); }
+  .flow-step { background: var(--surface); border: 0.5px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 12px; }
+  .flow-step-title { font-weight: 500; color: var(--text); }
+  .flow-step-sub { color: var(--muted); margin-top: 2px; font-size: 11px; }
+  .flow-arrow { text-align: center; color: var(--dim); font-size: 14px; margin: 4px 0; }
+
+  /* Stack view */
+  .stack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stack-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; padding: 16px; }
+  .stack-card-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .stack-card-role { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .stack-card-projects { display: flex; gap: 4px; flex-wrap: wrap; }
+  .proj-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-family: 'DM Mono', monospace; }
+  .cost-row { margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .cost-label { font-size: 11px; color: var(--muted); }
+  .cost-value { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text); }
+
+  /* Today view */
+  .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .time-block { background: var(--surface); border: 0.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .time-block-header { padding: 12px 16px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .time-block-time { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+  .time-block-label { font-size: 13px; font-weight: 500; }
+  .time-block-body { padding: 12px 16px; }
+  .time-block-task { font-size: 12px; color: var(--muted); padding: 4px 0; border-bottom: 0.5px solid var(--border); }
+  .time-block-task:last-child { border-bottom: none; }
+  .time-block-task strong { color: var(--text); font-weight: 500; }
+  .zone-deep { border-top: 2px solid var(--zeus); }
+  .zone-cold { border-top: 2px solid var(--web); }
+  .zone-admin { border-top: 2px solid var(--muted); }
+  .zone-build { border-top: 2px solid var(--elios); }
+
+  /* Unsolved */
+  .unsolved-card { background: var(--surface); border: 0.5px solid var(--border); border-left: 2px solid var(--psycho); border-radius: 10px; padding: 18px 20px; margin-bottom: 10px; }
+  .unsolved-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .unsolved-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+  .unsolved-options { display: flex; flex-direction: column; gap: 6px; }
+  .option-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; background: var(--surface2); border-radius: 8px; font-size: 12px; }
+  .option-letter { width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+  .option-text { color: var(--muted); flex: 1; }
+  .option-text strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 2px; }
+  .ask-btn { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 6px; background: none; border: 0.5px solid var(--border2); color: var(--text); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s; }
+  .ask-btn:hover { background: var(--surface2); }
+
+  /* Legend strip */
+  .legend { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .leg-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 0.5px solid var(--border2);
+    border-radius: 14px; width: 420px; max-width: 90vw;
+    transform: translateY(12px); transition: transform 0.18s;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.5);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 0.5px solid var(--border); }
+  .modal-title { font-size: 15px; font-weight: 500; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0; line-height: 1; transition: color 0.15s; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+  .form-input, .form-select {
+    background: var(--surface2); border: 0.5px solid var(--border2);
+    color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    padding: 9px 12px; border-radius: 8px; outline: none; width: 100%;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--zeus); }
+  .form-input::placeholder { color: var(--muted); }
+  .form-select option { background: var(--surface2); }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 20px; border-top: 0.5px solid var(--border); }
+  .btn-cancel { background: none; border: 0.5px solid var(--border2); color: var(--muted); padding: 8px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; font-family: 'DM Sans', sans-serif; transition: color 0.15s; }
+  .btn-cancel:hover { color: var(--text); }
+  .btn-add { background: var(--zeus); border: none; color: #fff; padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; }
+  .btn-add:hover { opacity: 0.85; }
+
+  /* Confirm delete dialog */
+  .confirm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1001; opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  }
+  .confirm-overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-box {
+    background: var(--surface); border: 0.5px solid var(--border2);
+    border-radius: 12px; padding: 24px; width: 320px; max-width: 90vw;
+    transform: scale(0.96); transition: transform 0.15s;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.5);
+  }
+  .confirm-overlay.open .confirm-box { transform: scale(1); }
+  .confirm-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+  .confirm-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+  .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-danger { background: var(--psycho); border: none; color: #fff; padding: 7px 16px; border-radius: 7px; cursor: pointer; font-size: 13px; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; }
+  .btn-danger:hover { opacity: 0.85; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">Zeus OS</div>
+      <div class="logo-sub">Command center</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <button class="nav-item active" onclick="showPage('home', this)">
+        <span style="font-size:14px">⬡</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('today', this)">
+        <span style="font-size:14px">◷</span> Today's schedule
+      </button>
+      <button class="nav-item" onclick="showPage('tasks', this)">
+        <span style="font-size:14px">☑</span> All tasks
+        <span class="badge" id="tasks-badge">—</span>
+      </button>
+      <button class="nav-item" onclick="showPage('flow', this)">
+        <span style="font-size:14px">→</span> Outreach flow
+      </button>
+      <button class="nav-item" onclick="showPage('stack', this)">
+        <span style="font-size:14px">◫</span> Stack & costs
+      </button>
+      <button class="nav-item" onclick="showPage('unsolved', this)">
+        <span style="font-size:14px">?</span> Open questions
+        <span class="badge">2</span>
+      </button>
+    </div>
+
+    <div class="nav-section" style="margin-top:8px">
+      <div class="nav-label">Projects</div>
+      <button class="nav-item" onclick="showProject('zeus')">
+        <span class="nav-dot" style="background:var(--zeus)"></span> Zeus Collective
+      </button>
+      <button class="nav-item" onclick="showProject('web')">
+        <span class="nav-dot" style="background:var(--web)"></span> Website Sales
+      </button>
+      <button class="nav-item" onclick="showProject('elios')">
+        <span class="nav-dot" style="background:var(--elios)"></span> Elios
+      </button>
+      <button class="nav-item" onclick="showProject('psycho')">
+        <span class="nav-dot" style="background:var(--psycho)"></span> Psycho ADHD
+      </button>
+      <button class="nav-item" onclick="showProject('socials')">
+        <span class="nav-dot" style="background:var(--socials)"></span> Socials App
+        <span class="badge">⏸</span>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="nav-label" style="padding:0 8px;margin-bottom:8px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Stack status</div>
+      <div class="stack-item"><span class="stack-dot"></span> GHL — live</div>
+      <div class="stack-item"><span class="stack-dot"></span> LeadSwift — live</div>
+      <div class="stack-item"><span class="stack-dot warn"></span> Sending tool — pick one</div>
+      <div class="stack-item"><span class="stack-dot build"></span> Email verifier — build</div>
+      <div class="stack-item"><span class="stack-dot build"></span> Elios — in dev</div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- HOME -->
+    <div id="page-home" class="page active">
+      <div class="page-header">
+        <div class="page-title" id="greeting">Good morning, Ela.</div>
+        <div class="page-sub" id="today-date">5 projects. 1 system. Here's where everything stands.</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-label">Active projects</div>
+          <div class="stat-value purple" id="stat-active">4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Open tasks</div>
+          <div class="stat-value amber" id="stat-open">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Done</div>
+          <div class="stat-value green" id="stat-done">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Open questions</div>
+          <div class="stat-value coral">2</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--elios)"></div> Automated</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--web)"></div> Manual / your time</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--zeus)"></div> Build with Claude Code</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--psycho)"></div> Unsolved / needs plan</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Projects</div>
+        <div class="proj-grid">
+
+          <div class="proj-card" onclick="showProject('zeus')">
+            <div class="proj-header">
+              <div class="proj-name" style="color:var(--zeus)">Zeus Collective</div>
+              <div class="proj-status status-active">Active</div>
+            </div>
+            <div class="proj-tasks" id="home-zeus-tasks"></div>
+            <div class="proj-footer">
+              <div class="proj-footer-text">Separate from cold outreach world</div>
+              <div class="proj-footer-action">View →</div>
+            </div>
+          </div>
+
+          <div class="proj-card" onclick="showProject('web')">
+            <div class="proj-header">
+              <div class="proj-name" style="color:var(--web)">Website Sales</div>
+              <div class="proj-status status-active">Active</div>
+            </div>
+            <div class="proj-tasks" id="home-web-tasks"></div>
+            <div class="proj-footer">
+              <div class="proj-footer-text">First sale → hire cold caller</div>
+              <div class="proj-footer-action">View →</div>
+            </div>
+          </div>
+
+          <div class="proj-card" onclick="showProject('elios')">
+            <div class="proj-header">
+              <div class="proj-name" style="color:var(--elios)">Elios</div>
+              <div class="proj-status status-solve">Needs plan</div>
+            </div>
+            <div class="proj-tasks" id="home-elios-tasks"></div>
+            <div class="proj-footer">
+              <div class="proj-footer-text" style="color:#E06060">Marketing channel unsolved</div>
+              <div class="proj-footer-action">View →</div>
+            </div>
+          </div>
+
+          <div class="proj-card" onclick="showProject('psycho')">
+            <div class="proj-header">
+              <div class="proj-name" style="color:var(--psycho)">Psycho ADHD App</div>
+              <div class="proj-status status-solve">Needs plan</div>
+            </div>
+            <div class="proj-tasks" id="home-psycho-tasks"></div>
+            <div class="proj-footer">
+              <div class="proj-footer-text" style="color:#E06060">GTM unsolved before building</div>
+              <div class="proj-footer-action">View →</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TODAY -->
+    <div id="page-today" class="page">
+      <div class="page-header">
+        <div class="page-title">Daily structure</div>
+        <div class="page-sub">Protect deep work. Batch cold calls. Don't mix modes.</div>
+      </div>
+      <div class="today-grid">
+        <div class="time-block zone-deep">
+          <div class="time-block-header">
+            <div class="time-block-label">Deep work block</div>
+            <div class="time-block-time">08:00 – 12:00</div>
+          </div>
+          <div class="time-block-body">
+            <div class="time-block-task"><strong>Zeus Collective only.</strong> Client strategy, creative work, delivery.</div>
+            <div class="time-block-task">No calls, no cold outreach. This is the agency revenue.</div>
+            <div class="time-block-task">Phone on silent. GHL notifications off.</div>
+          </div>
+        </div>
+        <div class="time-block zone-cold">
+          <div class="time-block-header">
+            <div class="time-block-label">Cold call block</div>
+            <div class="time-block-time">13:00 – 15:30</div>
+          </div>
+          <div class="time-block-body">
+            <div class="time-block-task"><strong>Website Sales.</strong> 20–30 calls. Script testing.</div>
+            <div class="time-block-task">Log every objection. Track what gets a response.</div>
+            <div class="time-block-task">After first sale → this slot goes to a hired caller.</div>
+          </div>
+        </div>
+        <div class="time-block zone-build">
+          <div class="time-block-header">
+            <div class="time-block-label">Build block</div>
+            <div class="time-block-time">15:30 – 17:30</div>
+          </div>
+          <div class="time-block-body">
+            <div class="time-block-task"><strong>Claude Code.</strong> Email verifier, Elios features, Psycho MVP.</div>
+            <div class="time-block-task">One build task per session. Don't context-switch.</div>
+            <div class="time-block-task">Log what was built in Notion.</div>
+          </div>
+        </div>
+        <div class="time-block zone-admin">
+          <div class="time-block-header">
+            <div class="time-block-label">Admin + review</div>
+            <div class="time-block-time">17:30 – 18:30</div>
+          </div>
+          <div class="time-block-body">
+            <div class="time-block-task"><strong>GHL.</strong> Check pipelines, reply to leads, close open loops.</div>
+            <div class="time-block-task">Check cold email sequence stats in Instantly/Smartlead.</div>
+            <div class="time-block-task">Update project tracker. 10 min max per project.</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:16px;background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:16px 20px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em">Weekly ritual — Sunday, 30 min</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+          <div style="font-size:12px;color:var(--muted)"><span style="color:var(--text);font-weight:500;display:block;margin-bottom:2px">Review</span>What moved last week across all 5 projects</div>
+          <div style="font-size:12px;color:var(--muted)"><span style="color:var(--text);font-weight:500;display:block;margin-bottom:2px">Prioritise</span>Pick the 3 most important tasks per project</div>
+          <div style="font-size:12px;color:var(--muted)"><span style="color:var(--text);font-weight:500;display:block;margin-bottom:2px">Sequence</span>Decide what gets build time this week</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL TASKS -->
+    <div id="page-tasks" class="page">
+      <div class="page-header">
+        <div class="page-title">All tasks</div>
+        <div class="page-sub">Everything across every project. Add, complete, remove.</div>
+      </div>
+      <div class="filter-bar">
+        <select class="filter-select" id="filter-project" onchange="renderAllTasks()">
+          <option value="">All projects</option>
+          <option value="zeus">Zeus Collective</option>
+          <option value="web">Website Sales</option>
+          <option value="elios">Elios</option>
+          <option value="psycho">Psycho ADHD</option>
+          <option value="socials">Socials App</option>
+        </select>
+        <select class="filter-select" id="filter-type" onchange="renderAllTasks()">
+          <option value="">All types</option>
+          <option value="manual">Manual</option>
+          <option value="auto">Automated</option>
+          <option value="build">Build</option>
+          <option value="unsolved">Unsolved</option>
+        </select>
+        <select class="filter-select" id="filter-status" onchange="renderAllTasks()">
+          <option value="active">Active</option>
+          <option value="all">All</option>
+          <option value="completed">Completed</option>
+        </select>
+        <input class="filter-search" id="filter-search" type="text" placeholder="Search tasks..." oninput="renderAllTasks()">
+        <button class="tasks-add-btn" onclick="openAddTaskModal(null)">+ Add task</button>
+      </div>
+      <div id="all-tasks-container"></div>
+    </div>
+
+    <!-- FLOW -->
+    <div id="page-flow" class="page">
+      <div class="page-header">
+        <div class="page-title">Cold outreach flow</div>
+        <div class="page-sub">Website Sales — LeadSwift to closed deal.</div>
+      </div>
+      <div class="flow-grid">
+        <div class="flow-col">
+          <div class="flow-col-title" style="color:var(--elios)">1. Leads</div>
+          <div class="flow-step"><div class="flow-step-title">LeadSwift scrape</div><div class="flow-step-sub">Target: local businesses without good websites</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-title">Email verifier</div><div class="flow-step-sub">Your Claude Code build — clean list before sending</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step" style="border-color:var(--elios)"><div class="flow-step-title">Elios (own tool)</div><div class="flow-step-sub">Additional leads + enrichment layer</div></div>
+        </div>
+        <div class="flow-col">
+          <div class="flow-col-title" style="color:var(--web)">2. Outreach</div>
+          <div class="flow-step"><div class="flow-step-title">Cold email sequence</div><div class="flow-step-sub">Instantly or Smartlead + prepaid accounts</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-title">Cold calls — you</div><div class="flow-step-sub">Script testing phase. Log every response.</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step" style="border-color:var(--web)"><div class="flow-step-title">After first sale</div><div class="flow-step-sub">Replace calls with hired cold caller</div></div>
+        </div>
+        <div class="flow-col">
+          <div class="flow-col-title" style="color:var(--zeus)">3. Qualify</div>
+          <div class="flow-step"><div class="flow-step-title">Interested reply</div><div class="flow-step-sub">Goes into GHL pipeline automatically</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-title">GHL follow-up</div><div class="flow-step-sub">Automated sequence — no manual emails</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-title">Calendly booking</div><div class="flow-step-sub">Only qualified leads get a call slot</div></div>
+        </div>
+        <div class="flow-col">
+          <div class="flow-col-title" style="color:var(--psycho)">4. Close</div>
+          <div class="flow-step"><div class="flow-step-title">Discovery call</div><div class="flow-step-sub">20 min max — you close it</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step"><div class="flow-step-title">Proposal → GHL</div><div class="flow-step-sub">Template invoice, auto-sent on call end</div></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step" style="border-color:var(--elios)"><div class="flow-step-title">Closed → Notion</div><div class="flow-step-sub">Delivery tracked in Notion, not GHL</div></div>
+        </div>
+      </div>
+      <div style="margin-top:20px;background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:14px 18px;font-size:12px;color:var(--muted)">
+        <span style="color:var(--text);font-weight:500">Sending tool decision:</span> Instantly (~$37/mo) has better warmup automation. Smartlead (~$24/mo) is cheaper. Both work with prepaid accounts. Pick Instantly if deliverability is priority, Smartlead if cost is.
+      </div>
+    </div>
+
+    <!-- STACK -->
+    <div id="page-stack" class="page">
+      <div class="page-header">
+        <div class="page-title">Stack & costs</div>
+        <div class="page-sub">Everything you need. Minimum spend.</div>
+      </div>
+      <div class="stack-grid">
+        <div class="stack-card" style="border-top:2px solid var(--zeus)">
+          <div class="stack-card-name">GHL</div>
+          <div class="stack-card-role">Central hub — CRM, pipelines, follow-ups, all projects</div>
+          <div class="stack-card-projects">
+            <span class="proj-tag" style="background:var(--zeus-dim);color:var(--zeus)">zeus</span>
+            <span class="proj-tag" style="background:var(--web-dim);color:var(--web)">website</span>
+            <span class="proj-tag" style="background:var(--elios-dim);color:var(--elios)">elios</span>
+          </div>
+          <div class="cost-row"><div class="cost-label">Monthly</div><div class="cost-value">~$97</div></div>
+        </div>
+        <div class="stack-card" style="border-top:2px solid var(--web)">
+          <div class="stack-card-name">Instantly / Smartlead</div>
+          <div class="stack-card-role">Cold email sending — sequences + warmup + analytics</div>
+          <div class="stack-card-projects"><span class="proj-tag" style="background:var(--web-dim);color:var(--web)">website sales</span></div>
+          <div class="cost-row"><div class="cost-label">Monthly</div><div class="cost-value">$24–37 — choose one</div></div>
+        </div>
+        <div class="stack-card" style="border-top:2px solid var(--elios)">
+          <div class="stack-card-name">LeadSwift</div>
+          <div class="stack-card-role">Lead scraping — local businesses, contact data</div>
+          <div class="stack-card-projects"><span class="proj-tag" style="background:var(--web-dim);color:var(--web)">website sales</span></div>
+          <div class="cost-row"><div class="cost-label">Monthly</div><div class="cost-value">Already have</div></div>
+        </div>
+        <div class="stack-card" style="border-top:2px solid #3a3835">
+          <div class="stack-card-name">Prepaid email accounts</div>
+          <div class="stack-card-role">Sending infrastructure — already paid for</div>
+          <div class="stack-card-projects"><span class="proj-tag" style="background:var(--web-dim);color:var(--web)">website sales</span></div>
+          <div class="cost-row"><div class="cost-label">Monthly</div><div class="cost-value">Prepaid — €0</div></div>
+        </div>
+        <div class="stack-card" style="border-top:2px solid var(--zeus)">
+          <div class="stack-card-name">Claude Code</div>
+          <div class="stack-card-role">Build email verifier, Elios features, Psycho MVP</div>
+          <div class="stack-card-projects"><span class="proj-tag" style="background:var(--zeus-dim);color:var(--zeus)">builds</span></div>
+          <div class="cost-row"><div class="cost-label">Monthly</div><div class="cost-value">~$20 (Pro)</div></div>
+        </div>
+        <div class="stack-card" style="border-top:2px solid #3a3835">
+          <div class="stack-card-name">Notion</div>
+          <div class="stack-card-role">Internal OS — all project tracking, SOPs, weekly review</div>
+          <div class="stack-card-projects"><span class="proj-tag" style="background:var(--zeus-dim);color:var(--zeus)">all projects</span></div>
+          <div class="cost-row"><div class="cost-label">Monthly</div><div class="cost-value">Free / €8</div></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:13px;color:var(--muted)">Total monthly (excluding what you already have)</div>
+        <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--text)">~$145–155 / mo</div>
+      </div>
+    </div>
+
+    <!-- UNSOLVED -->
+    <div id="page-unsolved" class="page">
+      <div class="page-header">
+        <div class="page-title">Open questions</div>
+        <div class="page-sub">These block progress. Solve them before building more.</div>
+      </div>
+      <div class="unsolved-card">
+        <div class="unsolved-title">How do you market Elios?</div>
+        <div class="unsolved-sub">You have a working lead gen tool. But who pays for it, through what channel, and why would they choose it over LeadSwift or Apollo — that's not answered yet. Until it is, building more features is wasted effort.</div>
+        <div class="unsolved-options">
+          <div class="option-row">
+            <div class="option-letter" style="background:var(--elios-dim);color:var(--elios)">A</div>
+            <div class="option-text"><strong>Use it to sell itself</strong> Cold email agencies, freelancers, and website sellers. The pitch is: "we used this tool to find you." Proof by demo.</div>
+          </div>
+          <div class="option-row">
+            <div class="option-letter" style="background:var(--zeus-dim);color:var(--zeus)">B</div>
+            <div class="option-text"><strong>Bundle it with Zeus</strong> Offer it as an add-on to Zeus Collective clients. Easier sell, smaller market.</div>
+          </div>
+          <div class="option-row">
+            <div class="option-letter" style="background:var(--web-dim);color:var(--web)">C</div>
+            <div class="option-text"><strong>Productise it publicly</strong> Landing page, pricing, self-serve. Needs content marketing or paid ads to get traction.</div>
+          </div>
+        </div>
+      </div>
+      <div class="unsolved-card">
+        <div class="unsolved-title">How do you get first users for Psycho ADHD?</div>
+        <div class="unsolved-sub">Mental health and productivity apps are a crowded space. Cold email won't work. Paid ads are too expensive to test without validation. You need a channel that works at zero budget before you write a line of code.</div>
+        <div class="unsolved-options">
+          <div class="option-row">
+            <div class="option-letter" style="background:var(--psycho-dim);color:var(--psycho)">A</div>
+            <div class="option-text"><strong>Reddit + communities first</strong> ADHD subreddits, productivity forums. Post your story, get feedback, build a waitlist before building the product.</div>
+          </div>
+          <div class="option-row">
+            <div class="option-letter" style="background:var(--elios-dim);color:var(--elios)">B</div>
+            <div class="option-text"><strong>Build in public on LinkedIn/X</strong> Document the build. Attract founders + ADHD audience simultaneously. Compound over time.</div>
+          </div>
+          <div class="option-row">
+            <div class="option-letter" style="background:var(--zeus-dim);color:var(--zeus)">C</div>
+            <div class="option-text"><strong>Partner with ADHD coaches</strong> Find 3–5 coaches and offer free access. They promote it to their audience. No budget needed.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT PAGE -->
+    <div id="page-project" class="page">
+      <button class="back-btn" onclick="showPage('home', null)">← Back to dashboard</button>
+      <div id="project-content"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div id="modal-overlay" class="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">Add task</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input id="input-title" class="form-input" type="text" placeholder="Task name..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description <span style="color:var(--dim)">(optional)</span></label>
+        <input id="input-sub" class="form-input" type="text" placeholder="More detail..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="input-dot" class="form-select" onchange="autoFillTag()">
+          <option value="manual">Manual — your time</option>
+          <option value="auto">Automated</option>
+          <option value="build">Build with Claude Code</option>
+          <option value="unsolved">Unsolved / needs plan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project</label>
+        <select id="input-project" class="form-select">
+          <option value="zeus">Zeus Collective</option>
+          <option value="web">Website Sales</option>
+          <option value="elios">Elios</option>
+          <option value="psycho">Psycho ADHD</option>
+          <option value="socials">Socials App</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tag <span style="color:var(--dim)">(optional)</span></label>
+        <input id="input-tag" class="form-input" type="text" placeholder="e.g. daily, you, auto..." />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-add" onclick="submitAddTask()">Add task</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div id="confirm-overlay" class="confirm-overlay" onclick="closeConfirm()">
+  <div class="confirm-box" onclick="event.stopPropagation()">
+    <div class="confirm-title">Delete this task?</div>
+    <div class="confirm-sub">This can't be undone.</div>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DEFAULT TASK DATA ====================
+const DEFAULT_TASKS = {
+  zeus: [
+    { dot: 'manual', name: 'Deep work block', sub: 'Protected time 08:00–12:00. No interruptions.', tag: 'daily' },
+    { dot: 'auto',   name: 'GHL client CRM', sub: 'Client pipelines, follow-up sequences, contracts — all in GHL.', tag: 'auto' },
+    { dot: 'manual', name: 'Client strategy calls', sub: 'Batch them on one or two days a week.', tag: 'you' },
+    { dot: 'manual', name: 'Creative delivery', sub: 'Content, campaigns, brand work. The actual product you sell.', tag: 'you' },
+    { dot: 'auto',   name: 'Monthly reporting', sub: 'GHL analytics → Claude draft → review and send.', tag: 'semi-auto' },
+  ],
+  web: [
+    { dot: 'auto',     name: 'LeadSwift scrape', sub: 'Local businesses without good websites. Filter by niche and location.', tag: 'auto' },
+    { dot: 'build',    name: 'Email verifier (build now)', sub: 'Claude Code build. MX record check + SMTP ping.', tag: 'build' },
+    { dot: 'auto',     name: 'Cold email sequences', sub: 'Instantly or Smartlead + prepaid accounts → 3–5 step sequence.', tag: 'auto' },
+    { dot: 'manual',   name: 'Cold calls — you', sub: 'Script testing phase. Call 20–30/day. Log every objection.', tag: 'you' },
+    { dot: 'auto',     name: 'GHL pipeline', sub: 'Interested replies auto-flow into GHL. Automated follow-up.', tag: 'auto' },
+    { dot: 'manual',   name: 'Close calls', sub: '20 min max. Low ticket = fast close. Send invoice via GHL template.', tag: 'you' },
+  ],
+  elios: [
+    { dot: 'unsolved', name: 'Marketing channel — UNSOLVED', sub: 'No clear channel defined yet. Solve before building more features.', tag: 'open' },
+    { dot: 'manual',   name: 'Cold outreach to agencies', sub: 'Use Elios to find agencies and pitch them Elios. The tool proves itself.', tag: 'you' },
+    { dot: 'build',    name: 'Product roadmap', sub: 'What makes Elios better than LeadSwift? Define 3 things that matter to buyers.', tag: 'build' },
+    { dot: 'manual',   name: 'First 10 customers', sub: "Manually close 10 customers. Learn what they actually want.", tag: 'you' },
+    { dot: 'build',    name: 'Integration with website sales flow', sub: 'Elios feeds leads into Website Sales pipeline too.', tag: 'build' },
+  ],
+  psycho: [
+    { dot: 'unsolved', name: 'Go-to-market — UNSOLVED', sub: 'No acquisition channel defined. Do not build until this is answered.', tag: 'open' },
+    { dot: 'build',    name: 'Waitlist landing page', sub: 'One page, email capture. Start collecting intent before writing code.', tag: 'build now' },
+    { dot: 'build',    name: 'MVP scope definition', sub: 'What is the one thing the app does? Define it in one sentence.', tag: 'define' },
+    { dot: 'build',    name: 'Claude Code + Replit build', sub: 'Once scope is locked and GTM is defined. Not before.', tag: 'build' },
+    { dot: 'manual',   name: 'Community validation', sub: 'ADHD subreddits. Post the idea. See if people want it before building.', tag: 'you' },
+  ],
+  socials: [
+    { dot: 'manual', name: 'Concept document in Notion', sub: 'Write the idea down. One page max. Then close the tab.', tag: 'once' },
+    { dot: 'manual', name: 'Park until Psycho ships', sub: "Starting this now guarantees both stay at 50%. Sequence matters.", tag: 'later' },
+  ]
+};
+
+const PROJECT_META = {
+  zeus:    { name: 'Zeus Collective', color: '#7F77DD', status: 'Active — deep work only',       note: "Zeus is the anchor. It pays the bills while the other projects are being built. Keep it separate in your head and in your calendar." },
+  web:     { name: 'Website Sales',   color: '#EF9F27', status: 'Active — testing phase',        note: "This is the machine you're building. Cold call to find the script. Once it works, replace yourself with a caller." },
+  elios:   { name: 'Elios',           color: '#1D9E75', status: 'In development — needs GTM',    note: "The unique advantage: you use Elios yourself for Website Sales. That makes it a real product with a real use case. Start there." },
+  psycho:  { name: 'Psycho ADHD App', color: '#D85A30', status: 'Pre-build — needs GTM first',  note: "Most apps fail because of distribution, not product. Solve GTM first. The build is the easy part — Claude Code can handle it once you know what to build and who it's for." },
+  socials: { name: 'Socials App',     color: '#888780', status: 'Parked — do not start',        note: "This is the maymun iştahlı trap. Write it down, park it properly, come back to it when Psycho has its first users." },
+};
+
+const DOT_COLORS = { manual: 'var(--web)', auto: 'var(--elios)', build: 'var(--zeus)', unsolved: 'var(--psycho)' };
+const AUTO_TAGS  = { manual: 'you', auto: 'auto', build: 'build', unsolved: 'open' };
+
+// ==================== STORAGE ====================
+function storageKey(pid) { return `zeus:tasks:${pid}`; }
+
+function loadTasks(pid) {
+  const raw = localStorage.getItem(storageKey(pid));
+  if (raw) return JSON.parse(raw);
+  const seeded = (DEFAULT_TASKS[pid] || []).map(t => ({ ...t, id: uid(), completed: false }));
+  saveTasks(pid, seeded);
+  return seeded;
+}
+
+function saveTasks(pid, tasks) {
+  localStorage.setItem(storageKey(pid), JSON.stringify(tasks));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function getAllTasks() {
+  return Object.keys(PROJECT_META).flatMap(pid =>
+    loadTasks(pid).map(t => ({ ...t, projectId: pid }))
+  );
+}
+
+// ==================== STATS ====================
+function updateStats() {
+  const all = getAllTasks();
+  const open = all.filter(t => !t.completed).length;
+  const done = all.filter(t => t.completed).length;
+  document.getElementById('stat-open').textContent = open;
+  document.getElementById('stat-done').textContent = done;
+  const badge = document.getElementById('tasks-badge');
+  badge.textContent = open > 0 ? open : '—';
+}
+
+// ==================== GREETING ====================
+function setGreeting() {
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = `${greet}, Ela.`;
+  const d = new Date();
+  document.getElementById('today-date').textContent =
+    d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+    ' · 5 projects · 1 system';
+}
+
+// ==================== NAVIGATION ====================
+let currentProjectId = null;
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (id === 'tasks') renderAllTasks();
+  if (id === 'home') renderHomeCards();
+}
+
+function showProject(pid) {
+  currentProjectId = pid;
+  renderProject(pid);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-project').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+}
+
+// ==================== HOME CARDS ====================
+function renderHomeCards() {
+  ['zeus','web','elios','psycho'].forEach(pid => {
+    const el = document.getElementById(`home-${pid}-tasks`);
+    if (!el) return;
+    const tasks = loadTasks(pid).filter(t => !t.completed).slice(0, 4);
+    el.innerHTML = tasks.map(t => `
+      <div class="task-row">
+        <div class="task-dot ${t.dot}"></div>
+        <div class="task-text">${t.name}</div>
+        <div class="task-tag">${t.tag || ''}</div>
+      </div>
+    `).join('') || '<div style="font-size:12px;color:var(--dim)">No open tasks</div>';
+  });
+}
+
+// ==================== PROJECT VIEW ====================
+function renderProject(pid) {
+  const meta  = PROJECT_META[pid];
+  const tasks = loadTasks(pid);
+
+  const tasksHtml = tasks.map(t => `
+    <div class="task-card ${t.completed ? 'completed' : ''}" id="tc-${t.id}">
+      <button class="task-check ${t.completed ? 'checked' : ''}" onclick="toggleComplete('${pid}','${t.id}')" title="Mark complete"></button>
+      <div class="task-card-dot" style="background:${DOT_COLORS[t.dot] || 'var(--muted)'}"></div>
+      <div style="flex:1;min-width:0">
+        <div class="task-card-name">${t.name}</div>
+        ${t.sub ? `<div class="task-card-sub">${t.sub}</div>` : ''}
+      </div>
+      ${t.tag ? `<div class="task-card-tag">${t.tag}</div>` : ''}
+      <button class="task-delete-btn" onclick="askDelete('${pid}','${t.id}')" title="Delete task">×</button>
+    </div>
+  `).join('');
+
+  document.getElementById('project-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <div style="width:10px;height:10px;border-radius:50%;background:${meta.color}"></div>
+      <div style="font-size:22px;font-weight:500;letter-spacing:-0.02em">${meta.name}</div>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:24px">${meta.status}</div>
+    <div class="task-list" id="proj-task-list">${tasksHtml || '<div class="empty-state"><div class="empty-state-title">No tasks yet</div>Add your first task below</div>'}</div>
+    <button class="add-task-btn" onclick="openAddTaskModal('${pid}')">+ Add task</button>
+    <div style="margin-top:16px;background:var(--surface);border:0.5px solid var(--border);border-left:2px solid ${meta.color};border-radius:0 10px 10px 0;padding:14px 18px;font-size:13px;color:var(--muted);line-height:1.6">${meta.note}</div>
+  `;
+}
+
+// ==================== ALL TASKS ====================
+function renderAllTasks() {
+  const filterPid    = document.getElementById('filter-project').value;
+  const filterType   = document.getElementById('filter-type').value;
+  const filterStatus = document.getElementById('filter-status').value;
+  const query        = document.getElementById('filter-search').value.toLowerCase();
+
+  const container = document.getElementById('all-tasks-container');
+  const pids = filterPid ? [filterPid] : Object.keys(PROJECT_META);
+
+  let html = '';
+  let totalShown = 0;
+
+  pids.forEach(pid => {
+    let tasks = loadTasks(pid);
+
+    if (filterType)             tasks = tasks.filter(t => t.dot === filterType);
+    if (filterStatus === 'active')    tasks = tasks.filter(t => !t.completed);
+    if (filterStatus === 'completed') tasks = tasks.filter(t => t.completed);
+    if (query) tasks = tasks.filter(t =>
+      t.name.toLowerCase().includes(query) || (t.sub || '').toLowerCase().includes(query)
+    );
+
+    if (!tasks.length) return;
+    totalShown += tasks.length;
+
+    const meta = PROJECT_META[pid];
+    html += `
+      <div class="all-tasks-group">
+        <div class="all-tasks-group-header">
+          <div style="width:7px;height:7px;border-radius:50%;background:${meta.color}"></div>
+          ${meta.name}
+          <span class="group-count">${tasks.filter(t=>!t.completed).length} open</span>
+        </div>
+        ${tasks.map(t => `
+          <div class="all-task-row ${t.completed ? 'completed' : ''}">
+            <button class="task-check ${t.completed ? 'checked' : ''}" onclick="toggleComplete('${pid}','${t.id}');renderAllTasks();renderHomeCards();updateStats()" title="Toggle complete"></button>
+            <div class="task-card-dot" style="background:${DOT_COLORS[t.dot]||'var(--muted)'};width:8px;height:8px;border-radius:50%;flex-shrink:0"></div>
+            <div style="flex:1;min-width:0">
+              <div class="atr-name">${t.name}</div>
+              ${t.sub ? `<div class="atr-sub">${t.sub}</div>` : ''}
+            </div>
+            ${t.tag ? `<div class="task-card-tag" style="font-size:10px;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:4px;border:0.5px solid var(--border2);color:var(--muted);white-space:nowrap">${t.tag}</div>` : ''}
+            <button class="task-delete-btn" onclick="askDelete('${pid}','${t.id}');setTimeout(()=>{renderAllTasks();renderHomeCards();updateStats();},300)" title="Delete">×</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  });
+
+  if (!totalShown) {
+    html = `<div class="empty-state"><div class="empty-state-title">No tasks found</div>Try adjusting the filters above</div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+// ==================== TASK CRUD ====================
+function toggleComplete(pid, taskId) {
+  const tasks = loadTasks(pid);
+  const t = tasks.find(x => x.id === taskId);
+  if (!t) return;
+  t.completed = !t.completed;
+  saveTasks(pid, tasks);
+  if (currentProjectId === pid) renderProject(pid);
+  renderHomeCards();
+  updateStats();
+}
+
+let pendingDelete = null;
+
+function askDelete(pid, taskId) {
+  pendingDelete = { pid, taskId };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+
+function confirmDelete() {
+  if (!pendingDelete) return;
+  const { pid, taskId } = pendingDelete;
+  const tasks = loadTasks(pid).filter(t => t.id !== taskId);
+  saveTasks(pid, tasks);
+  closeConfirm();
+  if (currentProjectId === pid) renderProject(pid);
+  renderAllTasks();
+  renderHomeCards();
+  updateStats();
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  pendingDelete = null;
+}
+
+// ==================== MODAL ====================
+let modalProjectId = null;
+
+function openAddTaskModal(pid) {
+  modalProjectId = pid;
+  const sel = document.getElementById('input-project');
+  if (pid) sel.value = pid;
+  document.getElementById('input-title').value = '';
+  document.getElementById('input-sub').value   = '';
+  document.getElementById('input-dot').value   = 'manual';
+  document.getElementById('input-tag').value   = 'you';
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('input-title').focus(), 180);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function autoFillTag() {
+  const dot = document.getElementById('input-dot').value;
+  document.getElementById('input-tag').value = AUTO_TAGS[dot] || '';
+}
+
+function submitAddTask() {
+  const title = document.getElementById('input-title').value.trim();
+  if (!title) { document.getElementById('input-title').focus(); return; }
+
+  const pid  = document.getElementById('input-project').value;
+  const task = {
+    id:        uid(),
+    dot:       document.getElementById('input-dot').value,
+    name:      title,
+    sub:       document.getElementById('input-sub').value.trim(),
+    tag:       document.getElementById('input-tag').value.trim(),
+    completed: false
+  };
+
+  const tasks = loadTasks(pid);
+  tasks.push(task);
+  saveTasks(pid, tasks);
+  closeModal();
+
+  if (currentProjectId === pid) renderProject(pid);
+  renderAllTasks();
+  renderHomeCards();
+  updateStats();
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeConfirm();
+  }
+  if (e.key === 'Enter' && document.getElementById('modal-overlay').classList.contains('open')) {
+    submitAddTask();
+  }
+});
+
+// ==================== INIT ====================
+setGreeting();
+renderHomeCards();
+updateStats();
+</script>
+</body>
+</html>
